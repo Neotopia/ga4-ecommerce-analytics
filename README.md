@@ -1,5 +1,11 @@
 # GA4 → BigQuery — Digital Analytics
 
+[![BigQuery](https://img.shields.io/badge/BigQuery-4285F4?logo=googlebigquery&logoColor=white)](https://cloud.google.com/bigquery)
+[![SQL](https://img.shields.io/badge/Standard%20SQL-4479A1?logo=databricks&logoColor=white)]()
+[![GA4](https://img.shields.io/badge/GA4-E37400?logo=googleanalytics&logoColor=white)](https://developers.google.com/analytics/bigquery)
+[![Window Functions](https://img.shields.io/badge/Window%20Functions-6C3483?logoColor=white)]()
+[![Cohort Analysis](https://img.shields.io/badge/Cohort%20Analysis-1ABC9C?logoColor=white)]()
+
 SQL analysis of real GA4 event data exported to BigQuery.  
 Built to demonstrate the intersection of **Digital Analytics** and **Data Analytics Engineering** skills.
 
