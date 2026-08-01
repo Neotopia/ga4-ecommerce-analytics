@@ -1,0 +1,136 @@
+version: 2
+
+models:
+  - name: fct_sessions
+    description: One row per session, deduplicated (see model header for the bug this fixes vs. the old sql/02 file).
+    columns:
+      - name: session_id
+        tests:
+          - not_null
+      - name: user_pseudo_id
+        tests:
+          - not_null
+      - name: channel
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - 'Organic Search'
+                - 'Paid Search'
+                - 'Referral'
+                - 'Email'
+                - 'Social'
+                - 'Direct'
+                - 'Other'
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - user_pseudo_id
+            - session_id
+
+  - name: fct_acquisition_weekly
+    description: Weekly acquisition KPIs by channel, with WoW growth. Anomaly tests run on top of this table.
+    columns:
+      - name: week
+        tests:
+          - not_null
+      - name: channel
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - 'Organic Search'
+                - 'Paid Search'
+                - 'Referral'
+                - 'Email'
+                - 'Social'
+                - 'Direct'
+                - 'Other'
+      - name: conversion_rate_pct
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 100
+
+  - name: fct_channel_ltv
+    description: LTV proxy by first-touch acquisition channel.
+    columns:
+      - name: first_channel
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - 'Organic Search'
+                - 'Paid Search'
+                - 'Referral'
+                - 'Email'
+                - 'Social'
+                - 'Direct'
+                - 'Other'
+      - name: paying_rate_pct
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 100
+
+  - name: fct_funnel_stage
+    description: Users bucketed by the deepest funnel step they reached.
+    columns:
+      - name: funnel_stage
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - '1 - Bounced'
+                - '2 - Dropped after browse'
+                - '3 - Dropped after cart'
+                - '4 - Dropped at checkout'
+                - '5 - Converted'
+      - name: share_pct
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 100
+
+  - name: fct_funnel_by_channel
+    description: Funnel conversion by acquisition channel (ported from old sql/03 Query 2).
+    columns:
+      - name: channel
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - 'Organic Search'
+                - 'Paid Search'
+                - 'Referral'
+                - 'Email'
+                - 'Social'
+                - 'Direct'
+                - 'Other'
+
+  - name: fct_funnel_by_device
+    description: Funnel conversion by device category (ported from old sql/03 Query 3).
+    columns:
+      - name: device_category
+        tests:
+          - not_null
+
+  - name: fct_retention_cohorts
+    description: Weekly cohort retention, week 0 = acquisition week (session_start-based, matches original definition).
+    columns:
+      - name: week_number
+        tests:
+          - not_null
+      - name: retention_rate_pct
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 100
+
+  - name: fct_retention_cohorts_pivot
+    description: W0-W4 pivoted retention table, same shape as the original file 04 output (for the dashboard heatmap).
+    columns:
+      - name: cohort_week
+        tests:
+          - not_null
+          - unique

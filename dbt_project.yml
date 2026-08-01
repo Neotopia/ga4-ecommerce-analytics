@@ -1,0 +1,36 @@
+name: 'ga4_acquisition_analytics'
+version: '1.0.0'
+config-version: 2
+
+profile: 'ga4_acquisition_analytics'
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+seed-paths: ["seeds"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Date window of the bigquery-public-data.ga4_obfuscated_sample_ecommerce
+# sample (Google Merchandise Store, real production data, obfuscated).
+# Kept as vars so the whole project can be pointed at a different window
+# without touching model SQL. Matches the range used in the original
+# sql/*.sql files (Nov 2020 - Jan 2021).
+vars:
+  start_date: '20201101'   # first _TABLE_SUFFIX to scan (YYYYMMDD)
+  end_date: '20210131'     # last _TABLE_SUFFIX to scan (YYYYMMDD)
+  as_of_date: '2021-02-01' # reference date for recency calcs (funnel, cohorts)
+  min_cohort_size: 20      # matches the original file 04's HAVING cohort_size >= 20
+
+models:
+  ga4_acquisition_analytics:
+    staging:
+      +materialized: table
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: marts

@@ -1,0 +1,19 @@
+# Copy this file to ~/.dbt/profiles.yml (or set DBT_PROFILES_DIR) and fill
+# in your own BigQuery project ID. Never commit a real profiles.yml — it's
+# already excluded via .gitignore.
+#
+# The public dataset (bigquery-public-data.ga4_obfuscated_sample_ecommerce)
+# is queried directly in the staging model — you only need a project to
+# run jobs against and to materialize your own staging/marts tables into.
+
+ga4_acquisition_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth        # or service-account with keyfile: /path/to/key.json
+      project: YOUR_GCP_PROJECT_ID
+      dataset: ga4_dbt      # dbt will create staging/marts datasets under this
+      threads: 4
+      location: US
+      timeout_seconds: 300

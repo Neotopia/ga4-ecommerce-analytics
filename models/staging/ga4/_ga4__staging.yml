@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: stg_ga4__events
+    description: >
+      One row per GA4 event, scoped to events that belong to a session
+      (session_id is not null). Channel is computed once here via the
+      ga4_channel_grouping() macro and reused by every downstream mart.
+    columns:
+      - name: user_pseudo_id
+        description: GA4 pseudonymous user/client ID.
+        tests:
+          - not_null
+      - name: session_id
+        description: ga_session_id extracted from event_params.
+        tests:
+          - not_null
+      - name: event_name
+        tests:
+          - not_null
+      - name: channel
+        description: GA4 default channel grouping, computed via the shared macro.
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - 'Organic Search'
+                - 'Paid Search'
+                - 'Referral'
+                - 'Email'
+                - 'Social'
+                - 'Direct'
+                - 'Other'
