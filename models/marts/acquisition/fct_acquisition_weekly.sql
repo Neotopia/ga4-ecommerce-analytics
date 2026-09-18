@@ -1,9 +1,7 @@
 {{ config(materialized='table') }}
 
--- Grain: 1 row per (week x channel). Reused from sql/05_business_playbook.sql
--- Q1, now channel-consistent thanks to the shared macro. This is the table
--- the "Acquisition by channel" dashboard panel reads from, and the table
--- the WoW anomaly test (tests/assert_acquisition_wow_drop.sql) runs on.
+-- Grain: 1 row per (week x channel).
+-- Source de tests/assert_acquisition_wow_drop.sql : ne pas changer la grain sans l'adapter.
 
 with sessions as (
 

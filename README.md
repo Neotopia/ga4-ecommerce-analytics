@@ -75,6 +75,8 @@ flowchart TD
 
 📊 [Monitoring dashboard](https://datastudio.google.com/u/0/reporting/c52cd936-0373-4b71-8708-1fe917199595) — built on the 8 marts above.
 
+> All marts are materialized as `table` (not `view`): staging already absorbs the raw event UNNEST once, and precomputed tables keep dashboard queries fast and cheap regardless of viewer traffic.
+
 ---
 
 ## Project Evolution

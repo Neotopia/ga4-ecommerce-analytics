@@ -1,8 +1,8 @@
 {{ config(materialized='table') }}
 
--- Grain: 1 row per acquisition channel. Reused from sql/05_business_playbook.sql
--- Q2. LTV proxy = total revenue / paying users, grouped by each user's
--- FIRST channel (first_visit event), not their last-touch channel.
+-- Grain: 1 row per acquisition channel.
+-- LTV proxy = total revenue / paying users, groupé par premier channel (first_visit),
+-- pas le last-touch.
 
 with first_touch as (
 

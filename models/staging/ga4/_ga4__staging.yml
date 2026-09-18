@@ -31,3 +31,22 @@ models:
                 - 'Social'
                 - 'Direct'
                 - 'Other'
+      - name: is_traffic_data_deleted
+        description: >
+          True when GA4 has anonymized traffic_source.source or
+          traffic_source.medium (retention-window expiry), replacing them
+          with the literal "(data deleted)". Source-level detail marts
+          should filter this out; aggregate marts (channel, funnel stage)
+          keep these sessions, since (data deleted) already falls into the
+          "Other" channel bucket.
+        tests:
+          - not_null
+      - name: is_marketing_traffic
+        description: >
+          True for paid/marketing-tagged traffic (paid medium pattern, or a
+          populated campaign name), false for organic/untagged traffic.
+          Reproduces GA4's own default_channel_group paid/organic split —
+          see macros/channel_grouping.sql for why the native field isn't
+          used directly in this dataset.
+        tests:
+          - not_null

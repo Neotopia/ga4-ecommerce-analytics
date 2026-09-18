@@ -1,10 +1,7 @@
 {{ config(materialized='table') }}
 
--- Grain: 1 row per cohort_week, W0-W4 pivoted to columns. This is the
--- exact output shape of the original sql/04_retention_cohorts.sql Query 1
--- (a heatmap-ready table for Looker Studio), built on top of the
--- normalized long-format fct_retention_cohorts so the pivot logic isn't
--- duplicated anywhere else.
+-- Grain: 1 row per cohort_week, W0-W4 pivoted to columns.
+-- Pivot construit sur fct_retention_cohorts : logique non dupliquée ailleurs.
 
 select
     cohort_week,

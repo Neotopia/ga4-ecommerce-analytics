@@ -1,7 +1,6 @@
 {{ config(materialized='table') }}
 
--- Grain: 1 row per funnel stage, with the share of all users who stalled
--- there. Reused from sql/05_business_playbook.sql Q3 (churn signal).
+-- Grain: 1 row per funnel stage, avec la part d'utilisateurs bloqués à ce stade.
 
 with user_funnel as (
 

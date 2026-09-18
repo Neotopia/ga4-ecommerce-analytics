@@ -1,13 +1,6 @@
 version: 2
 
-# bigquery-public-data.ga4_obfuscated_sample_ecommerce is a public, sharded
-# (events_YYYYMMDD) dataset that isn't owned by our project, so it's queried
-# by fully-qualified name directly in stg_ga4__events.sql rather than
-# declared as a dbt `source()` — dbt's source freshness checks don't apply
-# well to a static, one-off historical export we don't control.
-#
-# This file documents that choice and is where a future incremental/live
-# source (e.g. your own GA4 BigQuery export) would be declared if this
-# project is ever pointed at a real property.
+# Pas de source() ici : dataset public sharded (events_YYYYMMDD) hors contrôle du projet,
+# queried par nom qualifié dans stg_ga4__events.sql, source freshness non applicable.
 
 models: []

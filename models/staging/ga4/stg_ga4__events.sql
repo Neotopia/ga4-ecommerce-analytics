@@ -5,13 +5,7 @@
 }}
 
 -- Grain: 1 row per GA4 event, scoped to sessions only (session_id not null).
--- Source: real, obfuscated production events from the Google Merchandise
--- Store (Nov 2020 - Jan 2021), Google's public GA4 BigQuery export sample.
---
--- Field extraction (UNNEST of event_params, ga_session_id, geo, device)
--- is reused directly from the old sql/01_explore_ga4_schema.sql and
--- sql/02_user_acquisition.sql — that logic didn't need to change, it just
--- needed to live in one place instead of five.
+-- Source: Google Merchandise Store GA4 export sample (Nov 2020 - Jan 2021).
 
 with source as (
 
@@ -53,6 +47,13 @@ flattened as (
 
         {{ ga4_channel_grouping('traffic_source.medium', 'traffic_source.source') }} as channel,
 
+        -- Flag conservé ici (non filtré) : GA4 remplace source/medium par "(data deleted)"
+        -- après expiration de la rétention, voir macros/channel_grouping.sql.
+        {{ ga4_is_traffic_data_deleted('traffic_source.medium', 'traffic_source.source') }} as is_traffic_data_deleted,
+
+        -- Réplique default_channel_group de GA4 car absent de cet export sample 2020-2021.
+        {{ ga4_is_marketing_traffic('traffic_source.medium', 'traffic_source.name') }} as is_marketing_traffic,
+
         device.category as device_category,
         device.operating_system as os,
         geo.country as country,
@@ -75,6 +76,8 @@ select
     traffic_medium,
     traffic_campaign,
     channel,
+    is_traffic_data_deleted,
+    is_marketing_traffic,
     device_category,
     os,
     country,

@@ -1,14 +1,8 @@
 {{ config(materialized='table') }}
 
 -- Grain: 1 row per session (user_pseudo_id x session_id).
---
--- Note vs. the original sql/02_user_acquisition.sql: that query grouped by
--- (user_pseudo_id, session_id, session_date, channel, source, medium,
--- is_engaged) — meaning a session whose `is_engaged` flag differed across
--- its own events was silently split into two rows and double-counted in
--- total_sessions. Here we aggregate is_engaged with max() so a session is
--- engaged if *any* of its events were, and every session collapses to
--- exactly one row.
+-- is_engaged agrégé par max() : sans ça, un flag qui diffère entre événements
+-- d'une même session la scinde en plusieurs lignes et double-compte total_sessions.
 
 with events as (
 

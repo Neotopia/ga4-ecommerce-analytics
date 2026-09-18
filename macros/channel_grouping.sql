@@ -1,12 +1,6 @@
 {#
-    Single source of truth for GA4 default channel grouping.
-
-    Reused verbatim from the old sql/02_user_acquisition.sql CASE WHEN —
-    but that exact logic had drifted in sql/05_business_playbook.sql
-    (Email/Social silently fell into "Other" there). Centralizing it here
-    means every model that needs a channel computes it once, the same
-    way, and a schema test (accepted_values on `channel`) is enough to
-    catch any future drift.
+    Source unique du channel grouping GA4 : un schema test (accepted_values
+    sur `channel`) dépend de cette liste de valeurs.
 #}
 
 {% macro ga4_channel_grouping(medium_col, source_col) %}
@@ -23,4 +17,32 @@
 
 {% macro ga4_channel_values() %}
     {{ return(['Organic Search', 'Paid Search', 'Referral', 'Email', 'Social', 'Direct', 'Other']) }}
+{% endmacro %}
+
+{#
+    `default_channel_group` absent de ce sample 2020-2021 : macro réplique
+    la définition GA4 du trafic paid (medium pattern OU campaign_col réel).
+
+    Ne pas retirer le filtre sur les placeholders ("(organic)", "(direct)",
+    "(not set)", "(data deleted)", "<Other>") dans campaign_col : sinon tout
+    organic/direct/referral est classé marketing.
+#}
+{% macro ga4_is_marketing_traffic(medium_col, campaign_col) %}
+    (
+        regexp_contains(lower({{ medium_col }}), r'^(cpc|ppc|paid.*|retargeting|cpm)$')
+        or (
+            {{ campaign_col }} is not null
+            and {{ campaign_col }} not like '(%'
+            and {{ campaign_col }} != '<Other>'
+        )
+    )
+{% endmacro %}
+
+{#
+    "(data deleted)" = rétention GA4 expirée, pas une erreur de collecte.
+    Flag conservé (non filtré) en staging : marts agrégées gardent la session,
+    marts source-level filtrent ce flag.
+#}
+{% macro ga4_is_traffic_data_deleted(medium_col, source_col) %}
+    ({{ source_col }} = '(data deleted)' or {{ medium_col }} = '(data deleted)')
 {% endmacro %}

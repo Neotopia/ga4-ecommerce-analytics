@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: fct_sessions
-    description: One row per session, deduplicated (see model header for the bug this fixes vs. the old sql/02 file).
+    description: One row per session. is_engaged is deduplicated via max() (see model comment).
     columns:
       - name: session_id
         tests:
@@ -93,7 +93,11 @@ models:
               max_value: 100
 
   - name: fct_funnel_by_channel
-    description: Funnel conversion by acquisition channel (ported from old sql/03 Query 2).
+    description: >
+      Funnel conversion by acquisition channel. Same 5-step shape and column
+      names as fct_funnel_by_device and fct_funnel_by_source (sessions,
+      viewed_item, added_to_cart, started_checkout, purchased,
+      conversion_rate_pct).
     columns:
       - name: channel
         tests:
@@ -107,16 +111,50 @@ models:
                 - 'Social'
                 - 'Direct'
                 - 'Other'
+      - name: conversion_rate_pct
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 100
 
   - name: fct_funnel_by_device
-    description: Funnel conversion by device category (ported from old sql/03 Query 3).
+    description: >
+      Funnel conversion by device category. Same 5-step shape and column
+      names as fct_funnel_by_channel and fct_funnel_by_source.
     columns:
       - name: device_category
         tests:
           - not_null
+      - name: conversion_rate_pct
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 100
+
+  - name: fct_funnel_by_source
+    description: >
+      Funnel conversion by (channel, traffic_source, traffic_medium,
+      traffic_campaign) — drill-down below channel level for search
+      engine / referrer / campaign detail. Same shape as fct_funnel_by_channel
+      and fct_funnel_by_device. Rows with < 20 sessions, or with
+      is_traffic_data_deleted = true, are dropped (see stg_ga4__events doc).
+      Carries is_marketing_traffic so organic vs. paid detail tables can be
+      built by filtering this mart directly.
+    columns:
+      - name: channel
+        tests:
+          - not_null
+      - name: is_marketing_traffic
+        tests:
+          - not_null
+      - name: conversion_rate_pct
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 100
 
   - name: fct_retention_cohorts
-    description: Weekly cohort retention, week 0 = acquisition week (session_start-based, matches original definition).
+    description: Weekly cohort retention, week 0 = acquisition week (cohort week is session_start-based).
     columns:
       - name: week_number
         tests:
@@ -128,7 +166,7 @@ models:
               max_value: 100
 
   - name: fct_retention_cohorts_pivot
-    description: W0-W4 pivoted retention table, same shape as the original file 04 output (for the dashboard heatmap).
+    description: W0-W4 pivoted retention table (for the dashboard heatmap).
     columns:
       - name: cohort_week
         tests:

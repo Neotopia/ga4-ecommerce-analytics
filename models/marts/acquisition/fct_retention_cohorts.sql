@@ -1,12 +1,8 @@
 {{ config(materialized='table') }}
 
 -- Grain: 1 row per (cohort_week x week_number since acquisition).
--- Reused from sql/04_retention_cohorts.sql Query 1 — including its design
--- choice of defining the cohort week from `session_start` (not
--- `first_visit`) and counting *any* event type as a return visit. Kept
--- as-is rather than "improved" to first_visit, since changing the
--- acquisition-event definition silently would change every number
--- downstream without a stated reason.
+-- Cohort week défini sur session_start, pas first_visit : ne pas changer
+-- sans mesurer l'impact, tous les chiffres downstream en dépendent.
 
 with first_visit as (
 

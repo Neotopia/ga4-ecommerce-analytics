@@ -1,11 +1,7 @@
 -- CASE 2 — Tracking anomaly (Direct/(none) traffic share spike).
---
--- Also expected to surface rows during the anomaly window — this is the
--- test that operationalizes "a tagging/UTM issue would show up as a jump
--- in the Direct channel's share of total traffic."
---
--- Flags weeks where Direct's share of total sessions jumps 15+ points
--- vs. the prior week.
+-- Renvoie des lignes sur la fenêtre d'anomalie par construction : opérationalise
+-- le signal "problème de tagging/UTM = spike de part Direct".
+-- Flags weeks where Direct's share of total sessions jumps 15+ points vs. the prior week.
 
 with weekly_totals as (
 
