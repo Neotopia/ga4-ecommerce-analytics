@@ -7,3 +7,8 @@ target/
 dbt_packages/
 logs/
 profiles.yml
+
+# .env (not currently used, kept as a preventive convention)
+.env
+.env.local
+.env.*.local
